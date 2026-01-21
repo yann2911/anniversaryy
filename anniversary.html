@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head><link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Anniversary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=Dancing+Script:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+    
+    .font-script {
+      font-family: 'Dancing Script', cursive;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 105, 135, 0.5)); }
+      50% { filter: drop-shadow(0 0 25px rgba(255, 105, 135, 0.8)); }
+    }
+    
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+    
+    @keyframes heart-beat {
+      0%, 100% { transform: scale(1); }
+      10%, 30% { transform: scale(1.1); }
+      20% { transform: scale(1.2); }
+    }
+    
+    @keyframes fall {
+      0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100%) rotate(720deg); opacity: 0; }
+    }
+    
+    @keyframes envelope-open {
+      0% { transform: rotateX(0deg); }
+      100% { transform: rotateX(-180deg); }
+    }
+    
+    @keyframes letter-slide {
+      0% { transform: translateY(0); opacity: 0; }
+      100% { transform: translateY(-50px); opacity: 1; }
+    }
+    
+    @keyframes fade-out {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.8); }
+    }
+    
+    .animate-float {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .animate-float-delayed {
+      animation: float 6s ease-in-out infinite;
+      animation-delay: 2s;
+    }
+    
+    .animate-pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .animate-heart-beat {
+      animation: heart-beat 1.5s ease-in-out infinite;
+    }
+    
+    .sparkle {
+      animation: sparkle 2s ease-in-out infinite;
+    }
+    
+    .falling-heart {
+      position: fixed;
+      animation: fall linear forwards;
+      pointer-events: none;
+      z-index: 50;
+    }
+    
+    .envelope {
+      position: relative;
+      width: 300px;
+      height: 200px;
+      perspective: 1000px;
+    }
+    
+    .envelope-body {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #fecdd3 0%, #fda4af 100%);
+      border-radius: 4px;
+      box-shadow: 0 10px 30px rgba(244, 63, 94, 0.3);
+    }
+    
+    .envelope-flap {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #fb7185 0%, #f43f5e 100%);
+      transform-origin: top;
+      border-radius: 4px 4px 0 0;
+      transition: transform 1s ease;
+      z-index: 10;
+    }
+    
+    .envelope-flap::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 100px solid #f43f5e;
+    }
+    
+    .envelope-letter {
+      position: absolute;
+      width: 90%;
+      left: 5%;
+      top: 10%;
+      background: white;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      transform: translateY(0);
+      opacity: 0;
+      transition: all 1s ease;
+      transition-delay: 0.5s;
+      z-index: 5;
+    }
+    
+    .envelope.opened .envelope-flap {
+      transform: rotateX(-180deg);
+    }
+    
+    .envelope.opened .envelope-letter {
+      transform: translateY(-50px);
+      opacity: 1;
+    }
+    
+    .envelope.hide {
+      animation: fade-out 0.8s ease forwards;
+    }
+    
+    .content-wrapper {
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.8s ease;
+    }
+    
+    .content-wrapper.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    .seal {
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(145deg, #dc2626 0%, #ef4444 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 5px 15px rgba(220, 38, 38, 0.4);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 20;
+    }
+    
+    .seal:hover {
+      transform: translateX(-50%) scale(1.1);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.6);
+    }
+    
+    .seal.clicked {
+      animation: heart-beat 0.5s ease;
+    }
+    
+    .letter-card {
+      background: linear-gradient(145deg, #fff9f9 0%, #fff0f3 100%);
+      border: 2px solid #fecdd3;
+      box-shadow: 0 10px 40px rgba(244, 63, 94, 0.15);
+    }
+    
+    .letter-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #f43f5e, #ec4899, #f43f5e);
+      border-radius: 12px 12px 0 0;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app-wrapper" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);"><!-- Floating Hearts Background -->
+   <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-10 left-10 text-4xl animate-float opacity-30">
+     💕
+    </div>
+    <div class="absolute top-20 right-20 text-3xl animate-float-delayed opacity-30">
+     💗
+    </div>
+    <div class="absolute bottom-40 left-20 text-5xl animate-float opacity-20">
+     💖
+    </div>
+    <div class="absolute bottom-20 right-10 text-3xl animate-float-delayed opacity-30">
+     💝
+    </div>
+    <div class="absolute top-1/3 left-1/4 text-2xl animate-float opacity-20">
+     ✨
+    </div>
+    <div class="absolute top-1/2 right-1/4 text-2xl animate-float-delayed opacity-20">
+     ✨
+    </div>
+   </div><!-- Main Content -->
+   <div class="relative z-10 min-h-full flex flex-col items-center justify-center px-4 py-12"><!-- Envelope Section (Initial State) -->
+    <div id="envelope-section" class="text-center">
+     <h2 class="font-script text-4xl md:text-5xl text-pink-300 mb-8">Kamu Punya Surat Cinta 💌</h2>
+     <p class="font-display text-pink-200 mb-8 text-lg">Klik segel hati untuk membuka surat</p>
+     <div class="envelope mx-auto" id="envelope">
+      <div class="envelope-body"></div>
+      <div class="envelope-flap"></div>
+      <div class="envelope-letter">
+       <div class="text-center">
+        <p class="font-script text-2xl text-rose-500">Untuk Kamu ❤️</p>
+        <p class="font-display text-sm text-gray-600 mt-2">Surat istimewa untukmu...</p>
+       </div>
+      </div>
+      <div class="seal" id="envelope-seal">
+       💖
+      </div>
+     </div>
+    </div><!-- Main Anniversary Content (Hidden Initially) -->
+    <div id="main-content" class="content-wrapper w-full"><!-- Header Section -->
+     <div class="text-center mb-8">
+      <div class="inline-block animate-heart-beat mb-4">
+       <svg width="80" height="80" viewbox="0 0 100 100" class="animate-pulse-glow"><defs>
+         <lineargradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#f43f5e" />
+          <stop offset="100%" style="stop-color:#ec4899" />
+         </lineargradient>
+        </defs> <path fill="url(#heartGradient)" d="M50 88.9l-5.5-5C19.5 61.4 5 48.5 5 32.5 5 19.6 15.6 9 28.5 9c7.3 0 14.3 3.4 18.8 8.8L50 21l2.7-3.2C57.2 12.4 64.2 9 71.5 9 84.4 9 95 19.6 95 32.5c0 16-14.5 28.9-39.5 51.4L50 88.9z" />
+       </svg>
+      </div>
+      <h1 id="title" class="font-script text-5xl md:text-7xl text-pink-400 mb-2" style="text-shadow: 0 0 30px rgba(244, 114, 182, 0.5);">Happy Anniversary</h1>
+      <p id="partner-name" class="font-display text-2xl md:text-3xl text-pink-200 mt-4">Sayangkuu ❤️</p>
+     </div><!-- Love Letter Card -->
+     <div class="letter-card relative rounded-2xl p-8 md:p-12 max-w-2xl mx-auto transform hover:scale-[1.02] transition-transform duration-500"><!-- Decorative Corner Hearts -->
+      <div class="absolute -top-3 -left-3 text-2xl">
+       💕
+      </div>
+      <div class="absolute -top-3 -right-3 text-2xl">
+       💕
+      </div>
+      <div class="absolute -bottom-3 -left-3 text-2xl">
+       💕
+      </div>
+      <div class="absolute -bottom-3 -right-3 text-2xl">
+       💕
+      </div><!-- Date Badge -->
+      <div class="flex justify-center mb-6">
+       <div id="anniversary-date" class="inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-500 text-white px-6 py-2 rounded-full font-display text-sm shadow-lg">
+        <svg class="w-4 h-4" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+        </svg><span>02 Februari</span>
+       </div>
+      </div><!-- Love Message -->
+      <div class="text-center">
+       <p id="love-message" class="font-display text-gray-700 text-lg md:text-xl leading-relaxed mb-8"> 💕</p>Dua tahun sama kamu, rasanya kayak semesta lagi baik ke aku. Kamu bukan cuma pacar, tapi tempat pulang paling tenang. Happy 2nd anniversary, semoga aku tetap jadi orang yang kamu pilih. I LOVE YOU <!-- Signature -->
+       <div class="mt-8 pt-6 border-t border-pink-200">
+        <p class="font-script text-3xl text-rose-500 mb-2">Dengan Segenap Cinta</p>
+        <p id="your-name" class="font-display text-xl text-gray-600">~ Dari yang mencintaimu ~</p>
+       </div>
+      </div>
+     </div><!-- Interactive Heart Button -->
+     <div class="mt-10 text-center"><button id="love-btn" class="group relative inline-flex items-center gap-3 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-display text-lg px-8 py-4 rounded-full shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"> <span class="animate-heart-beat">💖</span> <span>Kirim Cinta</span> <span class="animate-heart-beat">💖</span> </button>
+      <p id="click-counter" class="mt-4 font-script text-xl text-pink-300 opacity-0 transition-opacity duration-500">Cinta terkirim! 💕</p>
+     </div><!-- Sparkles -->
+     <div class="fixed inset-0 pointer-events-none overflow-hidden">
+      <div class="sparkle absolute top-1/4 left-1/3 text-yellow-300 text-xl" style="animation-delay: 0s;">
+       ✨
+      </div>
+      <div class="sparkle absolute top-1/3 right-1/3 text-yellow-300 text-xl" style="animation-delay: 0.5s;">
+       ✨
+      </div>
+      <div class="sparkle absolute bottom-1/4 left-1/4 text-yellow-300 text-xl" style="animation-delay: 1s;">
+       ✨
+      </div>
+      <div class="sparkle absolute bottom-1/3 right-1/4 text-yellow-300 text-xl" style="animation-delay: 1.5s;">
+       ✨
+      </div>
+     </div><!-- Footer -->
+     <div class="mt-12 text-center">
+      <p class="font-script text-2xl text-pink-400">Forever &amp; Always</p>
+      <div class="flex justify-center gap-2 mt-2 text-2xl"><span>💍</span> <span>∞</span> <span>💍</span>
+      </div>
+     </div>
+    </div><!-- End Main Content -->
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      partner_name: "Vira Puspita Maulidinnisa",
+      your_name: "Dari yang mencintaimu",
+      anniversary_date: "02 Februari",
+      love_message: "Dua tahun bareng kamu, rasany kaya semesta lagi baik ke aku. Kamu bukan cuma pacar, tapi tempat pulang paling tenang. Happy 2nd anniversary, semoga aku tetap jadi orang yang kamu pilih 💕",
+      background_color: "#1a1a2e",
+      text_color: "#fbcfe8",
+      accent_color: "#f43f5e",
+      card_color: "#fff9f9",
+      button_color: "#f43f5e"
+    };
+    
+    let clickCount = 0;
+    let envelopeOpened = false;
+    
+    // Envelope opening functionality
+    document.getElementById('envelope-seal').addEventListener('click', function() {
+      if (envelopeOpened) return;
+      
+      envelopeOpened = true;
+      const envelope = document.getElementById('envelope');
+      const seal = document.getElementById('envelope-seal');
+      const envelopeSection = document.getElementById('envelope-section');
+      const mainContent = document.getElementById('main-content');
+      
+      // Animate seal
+      seal.classList.add('clicked');
+      
+      // Open envelope after brief delay
+      setTimeout(() => {
+        envelope.classList.add('opened');
+        
+        // Create heart burst effect
+        for (let i = 0; i < 15; i++) {
+          setTimeout(() => createFallingHeart(), i * 50);
+        }
+      }, 300);
+      
+      // Hide envelope and show main content
+      setTimeout(() => {
+        envelope.classList.add('hide');
+        setTimeout(() => {
+          envelopeSection.style.display = 'none';
+          mainContent.classList.add('show');
+        }, 800);
+      }, 2500);
+    });
+    
+    // Create falling hearts animation
+    function createFallingHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'falling-heart';
+      heart.textContent = ['💕', '💖', '💗', '💝', '❤️'][Math.floor(Math.random() * 5)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+      heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+      document.body.appendChild(heart);
+      
+      setTimeout(() => heart.remove(), 5000);
+    }
+    
+    // Love button click handler
+    document.getElementById('love-btn').addEventListener('click', function() {
+      clickCount++;
+      const counter = document.getElementById('click-counter');
+      
+      // Show message
+      counter.style.opacity = '1';
+      
+      // Create multiple falling hearts
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => createFallingHeart(), i * 100);
+      }
+      
+      // Update message based on clicks
+      const messages = [
+        'Cinta terkirim! 💕',
+        'Cintaku makin besar untukmu! 💖',
+        'Kamu segalanya bagiku! 💗',
+        'Aku sangat mencintaimu! 💝',
+        'Selamanya bersamamu! 💍'
+      ];
+      counter.textContent = messages[Math.min(clickCount - 1, messages.length - 1)];
+      
+      // Hide after delay
+      setTimeout(() => {
+        counter.style.opacity = '0';
+      }, 2000);
+    });
+    
+    // Random sparkle effect
+    setInterval(() => {
+      if (Math.random() > 0.7) {
+        createFallingHeart();
+      }
+    }, 3000);
+    
+    // Element SDK initialization
+    async function onConfigChange(config) {
+      // Update partner name
+      const partnerNameEl = document.getElementById('partner-name');
+      partnerNameEl.textContent = (config.partner_name || defaultConfig.partner_name) + ' ❤️';
+      
+      // Update your name
+      const yourNameEl = document.getElementById('your-name');
+      yourNameEl.textContent = '~ ' + (config.your_name || defaultConfig.your_name) + ' ~';
+      
+      // Update anniversary date
+      const dateEl = document.getElementById('anniversary-date');
+      dateEl.querySelector('span').textContent = config.anniversary_date || defaultConfig.anniversary_date;
+      
+      // Update love message
+      const messageEl = document.getElementById('love-message');
+      messageEl.textContent = config.love_message || defaultConfig.love_message;
+      
+      // Update colors
+      const wrapper = document.getElementById('app-wrapper');
+      const bgColor = config.background_color || defaultConfig.background_color;
+      wrapper.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${adjustColor(bgColor, 20)} 50%, ${bgColor} 100%)`;
+      
+      const textColor = config.text_color || defaultConfig.text_color;
+      document.querySelector('h1').style.color = textColor;
+      document.getElementById('partner-name').style.color = textColor;
+      
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      document.querySelector('#heartGradient stop:first-child').style.stopColor = accentColor;
+      
+      const buttonColor = config.button_color || defaultConfig.button_color;
+      const btn = document.getElementById('love-btn');
+      btn.style.background = `linear-gradient(to right, ${buttonColor}, ${adjustColor(buttonColor, 30)})`;
+    }
+    
+    function adjustColor(color, amount) {
+      const hex = color.replace('#', '');
+      const num = parseInt(hex, 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+      const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+      return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+    
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+          },
+          {
+            get: () => config.card_color || defaultConfig.card_color,
+            set: (value) => { config.card_color = value; window.elementSdk.setConfig({ card_color: value }); }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => { config.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => { config.accent_color = value; window.elementSdk.setConfig({ accent_color: value }); }
+          },
+          {
+            get: () => config.button_color || defaultConfig.button_color,
+            set: (value) => { config.button_color = value; window.elementSdk.setConfig({ button_color: value }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+    
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["partner_name", config.partner_name || defaultConfig.partner_name],
+        ["your_name", config.your_name || defaultConfig.your_name],
+        ["anniversary_date", config.anniversary_date || defaultConfig.anniversary_date],
+        ["love_message", config.love_message || defaultConfig.love_message]
+      ]);
+    }
+    
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c14079f44fafcf8',t:'MTc2ODk2OTMzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
